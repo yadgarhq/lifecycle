@@ -109,7 +109,7 @@ serde_norway = { version = "0.9", optional = true }
 # The metrics FACADE only, for the same reason `yadgar-telemetry` states: a
 # library that installs an exporter decides the backend for every service that
 # links it. The binary installs one.
-metrics = { version = "0.24", optional = true }
+metrics = { version = "0.25", optional = true }
 # `serve-tls`-ONLY. `server` for `Server` and `ServerTlsConfig`; `tls-ring` for
 # the crypto provider. NOT `transport`, which drags `channel` and a client stack
 # no listener needs, and NOT the default features, which are `transport` again.
