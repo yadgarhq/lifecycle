@@ -218,7 +218,7 @@ rcgen = { version = "0.14", default-features = false, features = ["pem", "ring"]
 # crate claims. MUST resolve against `metrics 0.24` — a metrics-util built on
 # another major links a SECOND facade, and then the snapshot is empty while
 # every assertion still compiles and passes.
-metrics-util = { version = "0.20", features = ["debugging"] }
+metrics-util = { version = "0.21", features = ["debugging"] }
 # THE CLIENT HALF OF THE `serve-tls` HANDSHAKES. A listener's client-auth mode
 # is only proved by a real client presenting (or withholding) a certificate, so
 # the suites dial with tonic's own channel. `router` serves `Routes::default()`;
