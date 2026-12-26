@@ -109,7 +109,7 @@ serde_norway = { version = "0.9", optional = true }
 # The metrics FACADE only, for the same reason `yadgar-telemetry` states: a
 # library that installs an exporter decides the backend for every service that
 # links it. The binary installs one.
-metrics = { version = "0.24", optional = true }
+metrics = { version = "0.25", optional = true }
 # `serve-tls`-ONLY. `server` for `Server` and `ServerTlsConfig`; `tls-ring` for
 # the crypto provider. NOT `transport`, which drags `channel` and a client stack
 # no listener needs, and NOT the default features, which are `transport` again.
@@ -215,10 +215,10 @@ tokio = { version = "1", features = [
 rcgen = { version = "0.14", default-features = false, features = ["pem", "ring"] }
 # `DebuggingRecorder` + `with_local_recorder`: the only way to assert that the
 # metric NAME a dashboard queries and the value the gauge receives are what this
-# crate claims. MUST resolve against `metrics 0.24` — a metrics-util built on
+# crate claims. MUST resolve against `metrics 0.25` — a metrics-util built on
 # another major links a SECOND facade, and then the snapshot is empty while
 # every assertion still compiles and passes.
-metrics-util = { version = "0.20", features = ["debugging"] }
+metrics-util = { version = "0.21", features = ["debugging"] }
 # THE CLIENT HALF OF THE `serve-tls` HANDSHAKES. A listener's client-auth mode
 # is only proved by a real client presenting (or withholding) a certificate, so
 # the suites dial with tonic's own channel. `router` serves `Routes::default()`;
