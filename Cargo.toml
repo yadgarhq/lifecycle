@@ -152,7 +152,8 @@ tonic = { version = "0.14.7", default-features = false, features = [
 # the process-default provider when none is installed yet, so the boot panic the
 # comment above describes becomes the provider ADR-0846 pins. Already in the tree
 # through tokio-rustls; `ring` and `std` only, never the `aws_lc_rs` default.
-rustls = { version = "0.23", default-features = false, features = [
+# Held below 0.23.48, which deprecates ring::default_provider (ADR-0846, yaadgaar 1193).
+rustls = { version = ">=0.23.46, <0.23.48", default-features = false, features = [
   "ring",
   "std",
 ], optional = true }
