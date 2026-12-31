@@ -190,7 +190,7 @@ pub enum ServeTlsError {
 
     /// tonic's own `Display` is the two words `transport error`; the reason is
     /// one `source()` hop down. Kept as the source — not flattened here — so the
-    /// binary's one chain flattener (ADR-0591) renders it.
+    /// binary's one chain flattener (ledger 590, 733) renders it.
     #[error("the serving identity {} / {} is unusable", cert.display(), key.display())]
     Unusable {
         cert: PathBuf,
