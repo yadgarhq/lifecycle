@@ -101,8 +101,9 @@ fn a_value_that_is_not_a_whole_number_refuses() {
     }
 }
 
-/// Each key's lowest and highest legal value boots; one step past either end
-/// refuses, naming the range.
+/// One step past either end of each key's range refuses, naming the range.
+/// That each end itself boots is checked by
+/// `each_key_boots_at_its_lowest_and_highest_value`.
 #[test]
 fn a_value_outside_its_range_refuses_naming_the_range() {
     let ranges = [
@@ -135,6 +136,66 @@ fn a_value_outside_its_range_refuses_naming_the_range() {
             assert!(message.contains(&range.end().to_string()), "{message}");
         }
     }
+}
+
+/// Overlay `overrides` on the ADR-1006 values.
+fn with_all(overrides: &[(&str, u64)]) -> Vec<(&'static str, String)> {
+    adr_1006()
+        .into_iter()
+        .map(|(k, v)| match overrides.iter().find(|(o, _)| *o == k) {
+            Some((_, n)) => (k, n.to_string()),
+            None => (k, v),
+        })
+        .collect()
+}
+
+/// Both ends of every key's range boot and read back unchanged. The ends are
+/// literals, not the range consts, so a const moved by mistake fails here
+/// (`the_ranges_are_the_literals_the_charts_check_against` pins the consts to
+/// the same numbers). The keepalive pair carries the rule timeout < interval,
+/// so each end is read against a partner that satisfies it: the interval's top
+/// (3600) against the ADR-1006 timeout (10), the timeout's bottom (1) against
+/// the ADR-1006 interval (30), the timeout's top (600) against the interval's
+/// top (3600, above 600). The interval's floor (1) is a range value that can
+/// never boot: the smallest timeout, 1, is not below it. It refuses on the
+/// pair rule, and the lowest interval that boots is 2, with timeout 1.
+#[test]
+fn each_key_boots_at_its_lowest_and_highest_value() {
+    for end in [1, 10_000] {
+        let got = read(&with_all(&[("LISTEN_MAX_CONCURRENT_STREAMS", end)])).unwrap();
+        assert_eq!(u64::from(got.max_concurrent_streams()), end);
+    }
+    for end in [1_024, 1_048_576] {
+        let got = read(&with_all(&[("LISTEN_MAX_HEADER_LIST_BYTES", end)])).unwrap();
+        assert_eq!(u64::from(got.max_header_list_bytes()), end);
+    }
+    for end in [1, 86_400] {
+        let got = read(&with_all(&[("LISTEN_MAX_CONNECTION_AGE_SECS", end)])).unwrap();
+        assert_eq!(got.max_connection_age(), Duration::from_secs(end));
+    }
+    let low = read(&with_all(&[("LISTEN_KEEPALIVE_TIMEOUT_SECS", 1)])).unwrap();
+    assert_eq!(low.keepalive_timeout(), Duration::from_secs(1));
+    let high = read(&with_all(&[
+        ("LISTEN_KEEPALIVE_TIMEOUT_SECS", 600),
+        ("LISTEN_KEEPALIVE_INTERVAL_SECS", 3_600),
+    ]))
+    .unwrap();
+    assert_eq!(high.keepalive_timeout(), Duration::from_secs(600));
+    assert_eq!(high.keepalive_interval(), Duration::from_secs(3_600));
+    let top = read(&with_all(&[("LISTEN_KEEPALIVE_INTERVAL_SECS", 3_600)])).unwrap();
+    assert_eq!(top.keepalive_interval(), Duration::from_secs(3_600));
+    // The interval's floor never boots; the pair rule, not the range, refuses it.
+    let message = refusal(&with_all(&[
+        ("LISTEN_KEEPALIVE_INTERVAL_SECS", 1),
+        ("LISTEN_KEEPALIVE_TIMEOUT_SECS", 1),
+    ]));
+    assert!(message.contains("is not below"), "{message}");
+    let lowest = read(&with_all(&[
+        ("LISTEN_KEEPALIVE_INTERVAL_SECS", 2),
+        ("LISTEN_KEEPALIVE_TIMEOUT_SECS", 1),
+    ]))
+    .unwrap();
+    assert_eq!(lowest.keepalive_interval(), Duration::from_secs(2));
 }
 
 #[test]
