@@ -147,7 +147,7 @@ v0.3.0 breaks the `serve-tls` API and the boot contract. A consumer must make th
   | variable                         | chart value                              | ADR-1006 default | range                       |
   | -------------------------------- | ---------------------------------------- | ---------------- | --------------------------- |
   | `LISTEN_MAX_CONCURRENT_STREAMS`  | `server.limits.maxConcurrentStreams`     | 256              | 1..=10000                   |
-  | `LISTEN_KEEPALIVE_INTERVAL_SECS` | `server.limits.keepaliveIntervalSeconds` | 30               | 1..=3600                    |
+  | `LISTEN_KEEPALIVE_INTERVAL_SECS` | `server.limits.keepaliveIntervalSeconds` | 30               | 2..=3600                    |
   | `LISTEN_KEEPALIVE_TIMEOUT_SECS`  | `server.limits.keepaliveTimeoutSeconds`  | 10               | 1..=600, below the interval |
   | `LISTEN_MAX_HEADER_LIST_BYTES`   | `server.limits.maxHeaderListBytes`       | 16384            | 1024..=1048576              |
 
