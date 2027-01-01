@@ -184,12 +184,17 @@ fn each_key_boots_at_its_lowest_and_highest_value() {
     assert_eq!(high.keepalive_interval(), Duration::from_secs(3_600));
     let top = read(&with_all(&[("LISTEN_KEEPALIVE_INTERVAL_SECS", 3_600)])).unwrap();
     assert_eq!(top.keepalive_interval(), Duration::from_secs(3_600));
-    // The interval's floor never boots; the pair rule, not the range, refuses it.
+    // The interval's floor is 2: 1 is refused by the range, before the pair rule
+    // runs, because no legal timeout (at least 1) is below it (yaadgaar 1488).
     let message = refusal(&with_all(&[
         ("LISTEN_KEEPALIVE_INTERVAL_SECS", 1),
         ("LISTEN_KEEPALIVE_TIMEOUT_SECS", 1),
     ]));
-    assert!(message.contains("is not below"), "{message}");
+    assert!(message.contains("outside 2..=3600"), "{message}");
+    assert!(
+        message.contains("server.limits.keepaliveIntervalSeconds"),
+        "{message}"
+    );
     let lowest = read(&with_all(&[
         ("LISTEN_KEEPALIVE_INTERVAL_SECS", 2),
         ("LISTEN_KEEPALIVE_TIMEOUT_SECS", 1),
@@ -243,7 +248,7 @@ fn surrounding_whitespace_is_trimmed() {
 #[test]
 fn the_ranges_are_the_literals_the_charts_check_against() {
     assert_eq!(ServerLimits::MAX_CONCURRENT_STREAMS, 1..=10_000);
-    assert_eq!(ServerLimits::KEEPALIVE_INTERVAL_SECS, 1..=3_600);
+    assert_eq!(ServerLimits::KEEPALIVE_INTERVAL_SECS, 2..=3_600);
     assert_eq!(ServerLimits::KEEPALIVE_TIMEOUT_SECS, 1..=600);
     assert_eq!(ServerLimits::MAX_HEADER_LIST_BYTES, 1_024..=1_048_576);
     assert_eq!(ServerLimits::MAX_CONNECTION_AGE_SECS, 1..=86_400);

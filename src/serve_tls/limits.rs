@@ -103,8 +103,10 @@ pub enum ServerLimitsError {
 impl ServerLimits {
     /// The legal range of `maxConcurrentStreams`, per connection.
     pub const MAX_CONCURRENT_STREAMS: RangeInclusive<u64> = 1..=10_000;
-    /// The legal range of `keepaliveIntervalSeconds`.
-    pub const KEEPALIVE_INTERVAL_SECS: RangeInclusive<u64> = 1..=3_600;
+    /// The legal range of `keepaliveIntervalSeconds`. The floor is 2, not 1: the
+    /// timeout must sit below the interval and its own floor is 1, so an
+    /// interval of 1 could never boot with any legal timeout (yaadgaar 1488).
+    pub const KEEPALIVE_INTERVAL_SECS: RangeInclusive<u64> = 2..=3_600;
     /// The legal range of `keepaliveTimeoutSeconds`; it must also sit below
     /// the interval.
     pub const KEEPALIVE_TIMEOUT_SECS: RangeInclusive<u64> = 1..=600;
